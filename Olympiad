@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KG1 Olympiad Practice - 50 Questions</title>
+  <style>
+    body {
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 20px;
+      margin: 0;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+    h1 {
+      color: #667eea;
+      text-align: center;
+      font-size: 32px;
+      margin-bottom: 10px;
+    }
+    .subtitle {
+      text-align: center;
+      color: #666;
+      margin-bottom: 20px;
+      font-size: 18px;
+    }
+    .progress {
+      background: #e0e0e0;
+      height: 30px;
+      border-radius: 15px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      height: 100%;
+      width: 0%;
+      transition: width 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+    }
+    .score-label {
+      text-align: center;
+      color: #444;
+      margin-bottom: 20px;
+      font-size: 18px;
+    }
+    .question {
+      background: #f8f9ff;
+      padding: 25px;
+      margin: 20px 0;
+      border-radius: 15px;
+      border-left: 5px solid #667eea;
+    }
+    .question-number {
+      color: #667eea;
+      font-weight: bold;
+      font-size: 24px;
+      margin-bottom: 15px;
+    }
+    .question-text {
+      font-size: 20px;
+      margin-bottom: 20px;
+      color: #333;
+    }
+    .options {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-top: 15px;
+    }
+    .option {
+      background: white;
+      border: 3px solid #ddd;
+      padding: 15px 25px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 28px;
+      transition: all 0.3s;
+      min-width: 70px;
+      text-align: center;
+    }
+    .option:hover {
+      border-color: #667eea;
+      transform: scale(1.05);
+    }
+    .option.selected {
+      border-color: #667eea;
+      background: #e8eaff;
+    }
+    .option.correct {
+      border-color: #28a745;
+      background: #d4edda;
+    }
+    .option.wrong {
+      border-color: #dc3545;
+      background: #f8d7da;
+    }
+    .items {
+      font-size: 40px;
+      letter-spacing: 10px;
+      margin: 20px 0;
+      line-height: 1.5;
+    }
+    .nav-buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin: 30px 0;
+      flex-wrap: wrap;
+    }
+    .btn {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      font-size: 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .btn:hover {
+      background: #5568d3;
+      transform: scale(1.05);
+    }
+    .btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    .score-board {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      padding: 20px;
+      border-radius: 15px;
+      text-align: center;
+      font-size: 24px;
+      margin: 20px 0;
+      display: none;
+    }
+    .score-board.show {
+      display: block;
+    }
+    .hidden {
+      display: none;
+    }
+    @media (max-width: 600px) {
+      .option {
+        font-size: 22px;
+        min-width: 50px;
+      }
+      .question-text {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌟 50 Question Olympiad Practice 🌟</h1>
+    <div class="subtitle">Answer all questions and check your score!</div>
+
+    <div class="progress">
+      <div class="progress-bar" id="progressBar">0/50</div>
+    </div>
+    <div class="score-label" id="scoreLabel">Progress: 0%</div>
+
+    <div id="questionsContainer"></div>
+
+    <div class="nav-buttons">
+      <button class="btn" onclick="scrollToTop()">⬆️ Go to Top</button>
+      <button class="btn" onclick="checkAllAnswers()">✨ Check All Answers</button>
+      <button class="btn" onclick="printScore()">🖨️ Print Results</button>
+    </div>
+
+    <div class="score-board" id="scoreBoard"></div>
+  </div>
+
+  <script>
+    const questions = [
+      // (same 50-question array as before — keep your existing content)
+    ];
+
+    let userAnswers = JSON.parse(localStorage.getItem('userAnswers')) || {};
+    let score = 0;
+
+    function renderQuestions() {
+      const container = document.getElementById('questionsContainer');
+      questions.forEach((q, index) => {
+        const qNum = index + 1;
+        const questionDiv = document.createElement('div');
+        questionDiv.className = 'question';
+        questionDiv.id = `question${qNum}`;
+        
+        let optionsHTML = '';
+        q.options.forEach(opt => {
+          const selectedClass = userAnswers[qNum] === opt ? 'selected' : '';
+          optionsHTML += `<div class="option ${selectedClass}" onclick="selectAnswer(${qNum}, '${opt}', this)">${opt}</div>`;
+        });
+
+        questionDiv.innerHTML = `
+          <div class="question-number">Question ${qNum}</div>
+          <div class="question-text">${q.q}</div>
+          ${q.items ? `<div class="items">${q.items}</div>` : ''}
+          <div class="options">${optionsHTML}</div>
+        `;
+        container.appendChild(questionDiv);
+      });
+      updateProgress();
+    }
+
+    function selectAnswer(qNum, answer, element) {
+      userAnswers[qNum] = answer;
+      localStorage.setItem('userAnswers', JSON.stringify(userAnswers));
+      const siblings = element.parentElement.children;
+      for (let sibling of siblings) sibling.classList.remove('selected');
+      element.classList.add('selected');
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const answered = Object.keys(userAnswers).length;
+      const percentage = (answered / 50) * 100;
+      const progressBar = document.getElementById('progressBar');
+      const scoreLabel = document.getElementById('scoreLabel');
+      progressBar.style.width = percentage + '%';
+      progressBar.textContent = `${answered}/50`;
+      scoreLabel.textContent = `Progress: ${percentage.toFixed(0)}%`;
+    }
+
+    function checkAllAnswers() {
+      if (Object.keys(userAnswers).length < 50) {
+        alert('Please answer all 50 questions first! 📝');
+        return;
+      }
+      score = 0;
+      questions.forEach((q, index) => {
+        const qNum = index + 1;
+        const questionDiv = document.getElementById(`question${qNum}`);
+        const options = questionDiv.querySelectorAll('.option');
+        options.forEach(opt => {
+          opt.classList.remove('selected', 'correct', 'wrong');
+          if (opt.textContent === q.answer) opt.classList.add('correct');
+          if (opt.textContent === userAnswers[qNum] && userAnswers[qNum] !== q.answer) opt.classList.add('wrong');
+        });
+        if (userAnswers[qNum] === q.answer) score++;
+      });
+      showScore();
+    }
+
+    function showScore() {
+      const scoreBoard = document.getElementById('scoreBoard');
+      const percentage = (score / 50) * 100;
+      let emoji = '', message = '';
+      if (percentage === 100) { emoji = '🏆🌟'; message = 'PERFECT SCORE! You are a CHAMPION!'; }
+      else if (percentage >= 80) { emoji = '🎉🌟'; message = 'EXCELLENT! You did amazing!'; }
+      else if (percentage >= 60) { emoji = '👍💪'; message = 'GREAT JOB! Keep practicing!'; }
+      else { emoji = '💪📚'; message = 'Good try! Practice more!'; }
+
+      scoreBoard.innerHTML = `
+        <div style="font-size: 60px; margin-bottom: 15px;">${emoji}</div>
+        <div style="font-size: 36px; margin-bottom: 10px;">Your Score: ${score}/50</div>
+        <div style="font-size: 24px; margin-bottom: 10px;">${percentage.toFixed(0)}%</div>
+        <div style="font-size: 20px;">${message}</div>
+      `;
+      scoreBoard.classList.add('show');
+      scrollToTop();
+    }
+
+    function printScore() {
+      window.print();
+    }
+
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuestions();
+  </script>
+</body>
+</html>
